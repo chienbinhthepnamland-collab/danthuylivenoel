@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đan Thùy · Noel vàng champagne</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; background: transparent; }
+  body { pointer-events: none; }
+  .stage {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(100vw, 56.25vh); height: min(100vh, 177.777778vw);
+    overflow: hidden; container-type: inline-size;
+    color: #fff4d3; --base: 66%;
+  }
+  .guide { display: none; }
+  .preview .guide {
+    display: grid; position: absolute; inset-inline: 2.2%; place-items: center;
+    border: 1px solid #f4d89540; border-radius: 1cqw; background: #23201d;
+    color: #e6d4b4; font: 650 3.7cqw/1 system-ui, sans-serif;
+  }
+  .guide.camera { top: 2.5%; bottom: 67%; }
+  .guide.land { top: 35.7%; bottom: calc(101% - var(--base)); }
+  .gilded-frame {
+    position: absolute; z-index: 4; inset: .75% 1.15%; pointer-events: none;
+    border: max(1px, .17cqw) solid #e8c282af; border-radius: 1.25cqw;
+    box-shadow: 0 0 1.3cqw #a86a3255, inset 0 0 .8cqw #f5cf7a26;
+  }
+  .gilded-frame::before {
+    content: ""; position: absolute; inset: .65cqw;
+    border: 1px solid #ffe7b541; border-radius: .55cqw;
+  }
+  @property --frame-angle {
+    syntax: "<angle>"; inherits: false; initial-value: 0deg;
+  }
+  .frame-shine {
+    position: absolute; inset: -.25cqw; border-radius: inherit;
+  }
+  @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+    .frame-shine {
+      padding: max(2px, .39cqw);
+      background: conic-gradient(from var(--frame-angle), transparent 0 12deg,
+        #d2985066 19deg, #fff2cf 24deg, #facc74 28deg, transparent 36deg 180deg,
+        #eec47650 187deg, #ffe7ae 191deg, transparent 197deg 360deg);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      animation: frame-sweep 8s linear infinite;
+    }
+  }
+  @keyframes frame-sweep { to { --frame-angle: 360deg; } }
+  .frame-corner {
+    position: absolute; top: -.24cqw; left: -.24cqw;
+    width: 17cqw; height: 15cqw;
+    transform: scale(var(--flip-x, 1), var(--flip-y, 1));
+    filter: drop-shadow(0 0 .45cqw #f6bd6590);
+  }
+  .frame-corner.right { left: auto; right: -.24cqw; --flip-x: -1; }
+  .frame-corner.bottom { top: auto; bottom: -.24cqw; --flip-y: -1; }
+  .frame-corner::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(130deg, #c7883f, #fff0c8 23%, #c88e46 40%,
+      #f9dda3 62%, #8d582e);
+    clip-path: polygon(0 0, 100% 0, 95% 3%, 30% 3%, 30% 10%, 20% 10%, 20% 19%,
+      12% 19%, 12% 29%, 3% 29%, 3% 94%, 0 100%);
+  }
+  .frame-corner::after {
+    content: ""; position: absolute; inset: .95cqw 1.9cqw 1.9cqw .95cqw;
+    border-top: max(1px, .16cqw) solid #f0c888;
+    border-left: max(1px, .16cqw) solid #f0c888;
+    border-radius: .35cqw 0 0;
+    clip-path: polygon(0 0, 100% 0, 88% 12%, 20% 12%, 12% 20%, 12% 88%, 0 100%);
+  }
+  .corner-crystal {
+    position: absolute; width: 4.6cqw; height: 6.2cqw; top: .9cqw; left: 1.25cqw;
+    background: conic-gradient(from 45deg, #fff8de, #f0c680, #955c31, #e9b66c, #fff8de);
+    clip-path: polygon(50% 0, 100% 48%, 50% 100%, 0 48%);
+    animation: crystal-glow 3.6s ease-in-out var(--delay) infinite alternate;
+  }
+  .corner-crystal::before {
+    content: ""; position: absolute; inset: 24% 30%;
+    background: #fff0c2; clip-path: inherit;
+  }
+  .frame-jewel {
+    position: absolute; top: 0; left: 50%; transform: translate(-50%, -35%);
+    display: flex; gap: 1.8cqw; align-items: center;
+    color: #ffebbf; text-shadow: 0 0 .8cqw #f1ad53;
+    font: 4.4cqw/1 Georgia, serif;
+  }
+  .frame-jewel::before, .frame-jewel::after {
+    content: ""; width: 10cqw; height: 1px;
+    background: linear-gradient(90deg, transparent, #f4d38d);
+  }
+  .frame-jewel::after { transform: rotate(180deg); }
+  .frame-jewel.bottom { top: auto; bottom: 0; transform: translate(-50%, 35%); }
+  @keyframes crystal-glow {
+    from { opacity: .6; }
+    to { opacity: 1; }
+  }
+  .ribbon {
+    position: absolute; z-index: 2; top: 32.8%; inset-inline: 2%; height: 2.65%;
+    min-height: calc(1.14em + 2px); display: flex; align-items: center; overflow: hidden;
+    border-block: 1px solid #f9d891;
+    color: #342309; background: linear-gradient(100deg, #c7924b, #fff1bf 43%, #d2a15e);
+    box-shadow: 0 0 1.2cqw #ffe5a35c;
+    font: 770 clamp(9px, 3.55cqw, 40px)/1.14 system-ui, sans-serif;
+  }
+  .ribbon-track { display: flex; flex: none; width: max-content; animation: marquee 13s linear infinite; }
+  .ribbon-copy {
+    display: flex; flex: none; min-width: 96cqw; justify-content: space-around;
+    align-items: center; gap: 2cqw; padding: 0 2cqw; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .ribbon-star { color: #785021; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .noel {
+    position: absolute; inset: var(--base) 2.1% 1.2%; overflow: hidden;
+    border: 1px solid #d9ad60; border-radius: 8cqw 1.2cqw 8cqw 1.2cqw;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 84% 39%, #65451e 0%, transparent 43%),
+      linear-gradient(153deg, #21170f, #0e0c0b 71%, #332614);
+    box-shadow: inset 0 0 4cqw #ffdc7e28;
+  }
+  .noel::before {
+    content: ""; position: absolute; inset: 1.35cqw; pointer-events: none;
+    border: 1px solid #f4d28d53; border-radius: 6.8cqw .4cqw 6.8cqw .4cqw;
+  }
+  .noel::after {
+    content: ""; position: absolute; z-index: -1; inset: -35% -20%;
+    background: conic-gradient(from 190deg at 75% 68%, transparent 0 22%, #eec77627 29%, transparent 37% 100%);
+    animation: halo 7s ease-in-out infinite alternate;
+  }
+  @keyframes halo { from { transform: rotate(-12deg); } to { transform: rotate(13deg); } }
+  .title {
+    position: absolute; left: 9%; top: 30%; z-index: 2;
+    animation: reveal 1s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .title h1 {
+    margin: 0; white-space: nowrap;
+    font: 650 10.5cqw/1.08 Georgia, "Times New Roman", serif;
+    letter-spacing: -.055em; text-shadow: 0 .5cqw 1.8cqw #0a0605;
+  }
+  .title p {
+    color: #ffe1a3; margin: 2.1cqw 0 0;
+    font: italic 500 4.5cqw/1.2 Georgia, serif;
+  }
+  .title p::after {
+    content: ""; display: block; margin-top: 2.5cqw; width: 83%; height: 1px;
+    background: linear-gradient(90deg, #ffdda2, transparent);
+  }
+  @keyframes reveal { from { opacity: 0; transform: translateY(2cqw); } to { opacity: 1; } }
+  .ornament {
+    position: absolute; right: 9%; top: 0; width: 24%; height: 68%;
+    transform-origin: 50% 0; animation: ornament-swing 4.3s ease-in-out infinite alternate;
+  }
+  .ornament::before {
+    content: ""; position: absolute; top: 0; bottom: 44%; left: 50%; width: 1px;
+    background: linear-gradient(#9d6e34, #ffe8b1);
+  }
+  .bauble {
+    position: absolute; bottom: 0; width: 100%; aspect-ratio: 1; border-radius: 50%;
+    border: .24cqw solid #ffe6a8;
+    box-shadow: inset 0 0 2cqw #fff2be50, 0 0 3.5cqw #ffce7d57;
+    overflow: hidden;
+    background: radial-gradient(circle at 31% 21%, #fff4cb, #edc17a 20%, #a56d35 59%, #442708 92%);
+  }
+  .bauble::before {
+    content: ""; position: absolute; inset: 10%; border-radius: 50%;
+    border: 1px solid #ffefba8c; box-shadow: 0 0 0 1.2cqw #ffe9af24;
+  }
+  .bauble::after {
+    content: "❄"; position: absolute; inset: 0; display: grid; place-items: center;
+    color: #fff3cc; text-shadow: 0 0 1.3cqw #fff0b6;
+    font: 13cqw/1 Georgia, serif; animation: ornament-glow 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes ornament-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @keyframes ornament-glow { from { opacity: .52; } to { opacity: 1; } }
+  .glint {
+    position: absolute; top: var(--y); left: var(--x);
+    color: #fff2bc; text-shadow: 0 0 1.2cqw #eaa649;
+    font: var(--size)/1 Georgia, serif;
+    animation: sparkle 3.1s ease-in-out var(--delay) infinite;
+  }
+  @keyframes sparkle {
+    0%, 100% { opacity: .15; transform: scale(.55) rotate(-10deg); }
+    45% { opacity: 1; transform: scale(1.24) rotate(12deg); }
+  }
+  .noel-flight {
+    position: absolute; top: 12%; left: 0; width: 23cqw; height: 8cqw;
+    transform: translateX(-26cqw);
+    animation: fly 20s linear 2.2s infinite;
+  }
+  .noel-flight::before {
+    content: "✦ · ✧"; position: absolute; left: 0; top: .8cqw;
+    color: #edd08e; font: 3.2cqw/1 Georgia, serif;
+    text-shadow: 0 0 .8cqw #deb167;
+  }
+  .noel-flight span { position: absolute; right: 3cqw; top: 0; font: 5.5cqw/1 system-ui, sans-serif; }
+  .noel-flight::after {
+    content: ""; position: absolute; inset: 4.2cqw 0 auto 9cqw; height: 2.7cqw;
+    background: linear-gradient(155deg, #ffedb3, #b68536);
+    border-radius: 0 0 40% 40%; border-bottom: 1px solid #fff6d0;
+  }
+  @keyframes fly {
+    0% { transform: translate(-26cqw, 1cqw); }
+    16% { transform: translate(43cqw, -1.8cqw); }
+    32%, 100% { transform: translate(105cqw, .65cqw); }
+  }
+  .snow { position: absolute; inset: 0; overflow: hidden; }
+  .flake {
+    position: absolute; top: -3%; left: var(--lane); width: var(--size); aspect-ratio: 1;
+    border-radius: 50%; background: #fff7de; box-shadow: 0 0 .35cqw #ffdfa272;
+    opacity: var(--alpha); animation: fall var(--time) linear var(--delay) infinite;
+  }
+  @keyframes fall {
+    0% { top: -3%; transform: translateX(0); }
+    50% { transform: translateX(var(--drift)); }
+    100% { top: 103%; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .noel::after, .frame-shine, .corner-crystal, .title, .ornament,
+    .bauble::after, .glint, .noel-flight, .flake {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="guide camera">Camera</div>
+  <div class="guide land">Video đất</div>
+  <div class="ribbon">
+    <div class="ribbon-track">
+      <div class="ribbon-copy"><span>Đan Thùy</span><span class="ribbon-star" aria-hidden="true">✦</span><span>Dép: <strong>0786.6789.39</strong></span><span class="ribbon-star" aria-hidden="true">✦</span></div>
+      <div class="ribbon-copy" aria-hidden="true"><span>Đan Thùy</span><span class="ribbon-star" aria-hidden="true">✦</span><span>Dép: <strong>0786.6789.39</strong></span><span class="ribbon-star" aria-hidden="true">✦</span></div>
+    </div>
+  </div>
+  <section class="noel" aria-label="Thiệp Giáng sinh Đan Thùy">
+    <span class="glint" style="--x:5%;--y:17%;--size:3.4cqw;--delay:-1s" aria-hidden="true">✦</span>
+    <span class="glint" style="--x:56%;--y:27%;--size:2.6cqw;--delay:-1.9s" aria-hidden="true">✧</span>
+    <span class="glint" style="--x:60%;--y:77%;--size:5cqw;--delay:-.2s" aria-hidden="true">✧</span>
+    <span class="glint" style="--x:89%;--y:72%;--size:3.8cqw;--delay:-1.4s" aria-hidden="true">✦</span>
+    <span class="glint" style="--x:52%;--y:85%;--size:2cqw;--delay:-.5s" aria-hidden="true">✦</span>
+    <div class="ornament" aria-hidden="true"><div class="bauble"></div></div>
+    <div class="noel-flight" aria-hidden="true"><span>🎅</span></div>
+    <div class="title"><h1>Đan Thùy</h1><p>Merry Christmas</p></div>
+  </section>
+  <div class="snow" aria-hidden="true"></div>
+  <div class="gilded-frame" aria-hidden="true">
+    <div class="frame-shine"></div>
+    <div class="frame-corner"><span class="corner-crystal" style="--delay:-.35s"></span></div>
+    <div class="frame-corner right"><span class="corner-crystal" style="--delay:-1.2s"></span></div>
+    <div class="frame-corner bottom"><span class="corner-crystal" style="--delay:-2.45s"></span></div>
+    <div class="frame-corner right bottom"><span class="corner-crystal" style="--delay:-1.8s"></span></div>
+    <span class="frame-jewel">✧</span><span class="frame-jewel bottom">✧</span>
+  </div>
+</main>
+<script>
+  const stage = document.querySelector('.stage');
+  const options = new URLSearchParams(location.search);
+  stage.classList.toggle('preview', options.get('preview') === '1');
+  const start = Number(options.get('start'));
+  if (start >= 58 && start <= 74) stage.style.setProperty('--base', start + '%');
+
+  const snow = document.querySelector('.snow');
+  const flakes = document.createDocumentFragment();
+  const random = (min, max) => min + Math.random() * (max - min);
+  for (let i = 0; i < 35; i++) {
+    const flake = document.createElement('span');
+    const lane = i < 13 ? random(0, 13) : i < 26 ? random(87, 100) : random(14, 86);
+    const time = random(10, 22);
+    flake.className = 'flake';
+    flake.style.setProperty('--lane', lane + '%');
+    flake.style.setProperty('--size', random(.17, .47) + 'cqw');
+    flake.style.setProperty('--alpha', random(.35, .8));
+    flake.style.setProperty('--time', time + 's');
+    flake.style.setProperty('--delay', -random(0, time) + 's');
+    flake.style.setProperty('--drift', random(-2.6, 2.6) + 'cqw');
+    flakes.append(flake);
+  }
+  snow.append(flakes);
+</script>
+</body>
+</html>
